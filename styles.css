@@ -192,6 +192,11 @@ label{display:block;font-size:.72rem;color:var(--text-dim);margin-bottom:.4em;
 .auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--divider-soft);}
 
 /* ---------- App shell ---------- */
+/* The header and the tabs stay in view while scrolling. #appScreen, #modalRoot and #toastRoot are
+   sibling layers (z-index 1, in that order), so an open window or a toast still covers the bar. */
+/* The header and the tabs are see-through (--chrome-bg, 85 %); the page colour under them keeps the
+   lists that scroll underneath from showing through. */
+.app-top{position:sticky;top:0;z-index:2;background:var(--bg);}
 /* flex-wrap: when the title and the buttons don't fit on one line (a signed-in account with
    a long email, between phone and laptop widths), the buttons move to a second line instead
    of sticking out of the window. */
@@ -206,10 +211,26 @@ nav.tabs button{background:transparent;color:var(--text-dim);border:none;border-
 @media (max-width:480px){
   nav.tabs{padding:.7rem .8rem 0;gap:.1rem;}
   nav.tabs button{padding:.55em .5em;font-size:.7rem;letter-spacing:.02em;}  /* 11.2px: 11px is the floor for tappable text */
-  header{flex-wrap:wrap;gap:.6rem;padding:.9rem 1rem;}
-  header h1{font-size:1.1rem;}
-  .user-chip{gap:.5rem;font-size:.7rem;flex-wrap:wrap;}
-  #userEmail{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+}
+@media (max-width:640px){
+  /* Two rows instead of three, so the sticky bar stays short: the title, the theme button and
+     Logout on the first; the portfolio link, the demo badge and the email on the second. The chip
+     box is dropped (display:contents) so its items line up with the title; they still inherit its
+     font size and colour. The empty ::after item, a full line wide, starts the second row. */
+  header{flex-wrap:wrap;gap:.25rem .7rem;padding:.55rem 1rem;}
+  header h1{font-size:1.05rem;flex:1 1 auto;}
+  .user-chip{display:contents;font-size:.7rem;}
+  header .theme-toggle{order:1;}
+  #logoutBtn{order:2;}
+  #deleteAccountBtn{order:3;}
+  header::after{content:"";flex-basis:100%;order:4;}
+  .portfolio-link{order:5;}
+  #demoBadge{order:6;}
+  #userEmail{order:7;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+}
+@media (max-width:360px){
+  header{column-gap:.5rem;}
+  #userEmail{max-width:96px;}   /* so the second row fits a 320px phone (a long address ends in "…") */
 }
 nav.tabs button:hover{color:var(--text);}
 nav.tabs button.active{color:var(--accent);border-bottom-color:var(--accent);text-shadow:var(--ts-accent-strong);}
