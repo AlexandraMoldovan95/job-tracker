@@ -64,11 +64,11 @@ function buildCvExportHtml(cv, dateText){
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(cv.nume_versiune)} — CV</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600&family=Source+Sans+3:wght@400;600&display=swap">
 <style>
-  body{font-family:"Source Sans 3",Georgia,serif;max-width:720px;margin:40px auto;padding:0 24px 60px;color:#2c2620;line-height:1.65;}
-  h1{font-family:"Newsreader",Georgia,serif;font-size:1.7rem;font-weight:600;border-bottom:2px solid #2b6777;padding-bottom:.35em;margin-bottom:.2em;}
-  h2{font-family:"Newsreader",Georgia,serif;font-size:1.1rem;font-weight:600;color:#2b6777;margin:1.6em 0 .3em;}
+  /* Fonts already on the reader's computer: the file contacts no website when it is opened. */
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;max-width:720px;margin:40px auto;padding:0 24px 60px;color:#2c2620;line-height:1.65;}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:1.7rem;font-weight:600;border-bottom:2px solid #2b6777;padding-bottom:.35em;margin-bottom:.2em;}
+  h2{font-family:Georgia,"Times New Roman",serif;font-size:1.1rem;font-weight:600;color:#2b6777;margin:1.6em 0 .3em;}
   .meta{color:#6f6656;font-size:.82rem;margin-bottom:1.8rem;}
   pre{white-space:pre-wrap;word-wrap:break-word;font-family:inherit;font-size:1rem;margin:0;}
   @media print{ body{margin:0;padding:20px;} }

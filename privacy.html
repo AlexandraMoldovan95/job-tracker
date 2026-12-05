@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy — Job Tracker</title>
+<meta name="description" content="What Job Tracker does with your data: your account, how long it is kept, and your rights.">
+<meta name="theme-color" content="#00FFFF">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self';">
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<script src="logic.js"></script>
+<script src="theme-init.js"></script>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="authScreen">
+  <div class="auth-card privacy-card">
+    <a class="portfolio-link" href="index.html"><span aria-hidden="true">←</span> Back to Job Tracker</a>
+    <h1>Privacy</h1>
+    <p>This app is mine: Alexandra Moldovan, a private person in Romania. It is a free portfolio project.
+      Under the GDPR, I am the controller for the personal data described here.</p>
+
+    <h2>Your account</h2>
+    <p>If you register, Supabase stores your email address, your password (only as a protected hash
+      that can't be read back), and the companies, applications and resume versions you add. I use them
+      only to run the app for you, which is the service you sign up for (GDPR Article 6(1)(b)). Each
+      account sees only its own data; the database itself enforces that. An account needs an email
+      address and a password; without one, you can still try the app in demo mode.</p>
+
+    <h2>How long, and where</h2>
+    <p>Your data stays until you delete your account: the "Delete account" button removes the account
+      and everything in it at once. Supabase stores it in London, in the United Kingdom (its eu-west-2
+      region), which the European Commission recognises as protecting personal data to the standard of
+      EU law. Supabase itself is not an EU or UK company, so any access from elsewhere is covered by the
+      standard contractual clauses approved by the European Commission, in
+      <a href="https://supabase.com/legal/dpa">Supabase's data processing agreement</a>.</p>
+
+    <h2>In your browser</h2>
+    <p>When you log in, your browser keeps your login session, so you stay logged in, and the theme you
+      pick. Both stay on your device. In demo mode nothing is saved anywhere: the sample data lives only
+      in the open tab.</p>
+
+    <h2>The exported resume</h2>
+    <p>The resume you export is an HTML file on your computer. It uses fonts already on your device, so
+      opening it contacts no website.</p>
+
+    <h2>The payment button</h2>
+    <p>"Support the project" opens a Stripe page in test mode, on Stripe's own site and under
+      <a href="https://stripe.com/privacy">Stripe's privacy policy</a>. No real payment is possible, and
+      I receive nothing from it.</p>
+
+    <h2>Hosting</h2>
+    <p>The site is hosted by Netlify, in the United States, which receives the technical details of each
+      visit: your IP address, your browser and the page asked for. Netlify handles them for me, only to
+      deliver the pages and keep the site safe from abuse, which is my legitimate interest (GDPR Article
+      6(1)(f)), and keeps them only as long as it needs them for that, as
+      <a href="https://www.netlify.com/privacy/">its privacy policy</a> explains. Netlify takes part in the
+      EU–US Data Privacy Framework, which the European Commission recognises as protecting personal data
+      to the standard of EU law.</p>
+    <p>The app sets no cookies and has no analytics, and its fonts and code load from this site. Nothing
+      here makes automated decisions about you.</p>
+
+    <h2>Your rights</h2>
+    <p>You can delete your account yourself, at any time. You can also ask me what personal data I have
+      about you, and ask me to correct it, delete it, limit its use, or send you a copy; you can also
+      object to its use. Write to me through the contact on
+      <a href="https://alexandra-moldovan.netlify.app/">my portfolio</a>. You can also complain to a data
+      protection authority: in Romania, the <a href="https://www.dataprotection.ro/">ANSPDCP</a>, or the
+      one in the country where you live.</p>
+    <p class="privacy-date">Last updated: 5 December 2026.</p>
+  </div>
+</div>
+
+<footer class="site-footer">Job Tracker · MIT license</footer>
+</body>
+</html>

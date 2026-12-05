@@ -32,7 +32,7 @@ A job tracker is a simple CRUD problem on the surface, but it's a good vehicle t
 ## Tech stack
 
 - **HTML5 / CSS3 / vanilla JavaScript** — no framework, no bundler, no build step.
-- **Supabase** (Postgres + Auth + Row Level Security), loaded from a pinned CDN URL with Subresource Integrity.
+- **Supabase** (Postgres + Auth + Row Level Security); the pinned supabase-js file is self-hosted in `vendor/`, checked with Subresource Integrity, so the page loads nothing from other websites.
 - **Netlify** for static hosting and the CSP/security headers.
 
 ## Design notes

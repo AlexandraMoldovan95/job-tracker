@@ -101,6 +101,11 @@ test("a resume with only blank sections says so instead of exporting an empty pa
   assert.doesNotMatch(html, /<section>/);
 });
 
+test("the exported file loads nothing from other websites (the privacy page promises it)", () => {
+  const html = L.buildCvExportHtml(CV, "x");
+  assert.doesNotMatch(html, /<link\b|<script\b|https?:\/\//);
+});
+
 test("markup typed into the resume stays text in the exported file", () => {
   const html = L.buildCvExportHtml({ nume_versiune: "<b>CV</b>", proiecte: "</pre><script>alert(1)</script>" }, "x");
   assert.doesNotMatch(html, /<script>/);
