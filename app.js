@@ -61,15 +61,16 @@ function demoSeedData(){
     { id:"demo-ap-4", companie_id:co2.id, post:"Game Designer", status:"respins", data_aplicarii:"2026-09-12", salariu_estimat:null, notite:"Rejected after the first screening call.", created_at:"2026-09-12T10:00:00.000Z", companii:{ id:co2.id, nume:co2.nume } },
     { id:"demo-ap-5", companie_id:co3.id, post:"QA Tester", status:"aplicat", data_aplicarii:"2026-09-19", salariu_estimat:3600, notite:null, created_at:"2026-09-19T10:00:00.000Z", companii:{ id:co3.id, nume:co3.nume } },
   ];
+  // The sample resumes belong to an invented person; their names say so, so nobody reads them as the author's CV.
   const cvSeed = [
-    { id:"demo-cv-1", nume_versiune:"Game Design", updated_at:"2026-09-20T12:00:00.000Z",
+    { id:"demo-cv-1", nume_versiune:"Fictional sample: Game Design", updated_at:"2026-09-20T12:00:00.000Z",
       descriere:"Game designer focused on systems and QA, with a habit of testing my own designs before anyone else does.",
       experienta:"QA & design intern, 1 year — wrote test plans, logged defects, and proposed balance changes that shipped.",
       educatie:"Game Design, in progress.",
       competente:"Systems design, QA/test planning, Unreal Engine, prototyping in HTML/JS.",
       proiecte:"Several small playable prototypes used to validate mechanics before full production.",
       voluntariat:null },
-    { id:"demo-cv-2", nume_versiune:"QA", updated_at:"2026-09-21T12:00:00.000Z",
+    { id:"demo-cv-2", nume_versiune:"Fictional sample: QA", updated_at:"2026-09-21T12:00:00.000Z",
       descriere:"QA-focused resume: test plans, defect tracking, regression testing.",
       experienta:"Wrote and executed manual test plans (70+ cases) across two shipped apps; kept a defect log through to resolution.",
       educatie:"Game Design, in progress.",
@@ -129,10 +130,13 @@ document.getElementById("authForm").addEventListener("submit", async (e)=>{
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if(error) throw error;
     } else {
-      const { error } = await sb.auth.signUp({ email, password });
+      const { data, error } = await sb.auth.signUp({ email, password });
       if(error) throw error;
       errEl.style.color = "var(--good)";
-      errEl.textContent = "Account created. If email confirmation is required, check your inbox; otherwise you're logged in automatically.";
+      // A session comes back only when no email confirmation is needed.
+      errEl.textContent = data && data.session
+        ? "Account created. You're logged in."
+        : "Account created. Check your inbox to confirm your email, then log in.";
     }
   } catch(err){
     errEl.style.color = "var(--bad)";
@@ -348,7 +352,7 @@ function openCompanyModal(company){
       if(isEdit){ Object.assign(company, payload); }
       else { companii.unshift({ id:uid(), ...payload, created_at:new Date().toISOString() }); }
       closeModal();
-      toast(isEdit ? "Company updated. (demo — not saved to a server)" : "Company added. (demo — not saved to a server)");
+      toast(isEdit ? "Company updated. (demo)" : "Company added. (demo)");
       renderCompanii(); renderAplicari(); renderDashboard();
       return;
     }
@@ -448,7 +452,7 @@ function openApplicationModal(app){
       if(isEdit){ Object.assign(app, payload, { companii: companiiField }); }
       else { aplicari.unshift({ id:uid(), ...payload, created_at:new Date().toISOString(), companii: companiiField }); }
       closeModal();
-      toast(isEdit ? "Application updated. (demo — not saved to a server)" : "Application added. (demo — not saved to a server)");
+      toast(isEdit ? "Application updated. (demo)" : "Application added. (demo)");
       renderAplicari(); renderCompanii(); renderDashboard();
       return;
     }
@@ -535,7 +539,7 @@ function openCvModal(cv){
       if(isEdit){ Object.assign(cv, payload); }
       else { cvVersiuni.unshift({ id:uid(), ...payload }); }
       closeModal();
-      toast(isEdit ? "Resume updated. (demo — not saved to a server)" : "Resume added. (demo — not saved to a server)");
+      toast(isEdit ? "Resume updated. (demo)" : "Resume added. (demo)");
       renderCv();
       return;
     }
@@ -607,7 +611,7 @@ function exportCv(id){
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-  toast("Resume exported as an HTML file — you can open it in your browser and save as PDF (Print → Save as PDF), or open it in Word.");
+  toast("Resume saved as an HTML file. Open it in your browser and print it to PDF, or open it in Word.");
 }
 
 /* ---------------- Dashboard ---------------- */

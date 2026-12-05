@@ -83,6 +83,8 @@ body::after{
 /* The footer: the app's name and licence, centred, like the other portfolio apps. */
 .site-footer{position:relative;z-index:1;text-align:center;padding:1rem 1rem 1.4rem;
   font-size:.78rem;letter-spacing:.06em;color:var(--text-dim);border-top:1px solid var(--border);}
+/* Second line: who built it, with a link to the case study. */
+.site-footer a{color:inherit;text-decoration:underline;text-underline-offset:3px;}
 
 /* "Back to top": in the bottom-right corner, by the scrollbar, 100px up so Netlify's badge (up to
    92px tall, bottom right) never covers it. app.js shows it only on a page at least two screens
