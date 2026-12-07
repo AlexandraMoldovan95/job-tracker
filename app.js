@@ -339,9 +339,9 @@ document.getElementById("companiiList").addEventListener("click", (e)=>{
 function openCompanyModal(company){
   const isEdit = !!company;
   openModal(isEdit ? "Edit company" : "New company", `
-    <div class="field"><label>Company name</label><input name="nume" required value="${escapeHtml(company?.nume||"")}"></div>
-    <div class="field"><label>Website (optional)</label><input name="website" value="${escapeHtml(company?.website||"")}"></div>
-    <div class="field"><label>Notes (optional)</label><textarea name="notite" rows="3">${escapeHtml(company?.notite||"")}</textarea></div>
+    <div class="field"><label>Company name</label><input name="nume" required maxlength="${MAX_LEN.companyName}" value="${escapeHtml(company?.nume||"")}"></div>
+    <div class="field"><label>Website (optional)</label><input name="website" maxlength="${MAX_LEN.website}" value="${escapeHtml(company?.website||"")}"></div>
+    <div class="field"><label>Notes (optional)</label><textarea name="notite" rows="3" maxlength="${MAX_LEN.notes}">${escapeHtml(company?.notite||"")}</textarea></div>
   `, async (fd)=>{
     const payload = {
       nume: fd.get("nume").trim(),
@@ -363,7 +363,7 @@ function openCompanyModal(company){
       payload.user_id = currentUser.id;
       ({ error } = await sb.from("companii").insert(payload));
     }
-    if(error){ toast("Error: " + error.message, true); return; }
+    if(error){ toast(friendlySaveError(error), true); return; }   // a limit from text_limits.sql → a plain sentence
     closeModal();
     toast(isEdit ? "Company updated." : "Company added.");
     await loadCompanii(); await loadAplicari();
@@ -431,11 +431,11 @@ function openApplicationModal(app){
   openModal(isEdit ? "Edit application" : "New application", `
     <div class="form-grid">
       <div class="field full"><label>Company</label><select name="companie_id" required>${companyOptions}</select></div>
-      <div class="field full"><label>Position</label><input name="post" required value="${escapeHtml(app?.post||"")}"></div>
+      <div class="field full"><label>Position</label><input name="post" required maxlength="${MAX_LEN.position}" value="${escapeHtml(app?.post||"")}"></div>
       <div class="field"><label>Status</label><select name="status">${statusOptions}</select></div>
       <div class="field"><label>Application date</label><input type="date" name="data_aplicarii" value="${app?.data_aplicarii || new Date().toISOString().slice(0,10)}"></div>
-      <div class="field full"><label>Estimated salary (optional)</label><input type="number" name="salariu_estimat" step="1" value="${app?.salariu_estimat ?? ""}"></div>
-      <div class="field full"><label>Notes (optional)</label><textarea name="notite" rows="3">${escapeHtml(app?.notite||"")}</textarea></div>
+      <div class="field full"><label>Estimated salary (optional)</label><input type="number" name="salariu_estimat" step="1" min="0" max="${MAX_SALARY}" value="${app?.salariu_estimat ?? ""}"></div>
+      <div class="field full"><label>Notes (optional)</label><textarea name="notite" rows="3" maxlength="${MAX_LEN.notes}">${escapeHtml(app?.notite||"")}</textarea></div>
     </div>
   `, async (fd)=>{
     const payload = {
@@ -463,7 +463,7 @@ function openApplicationModal(app){
       payload.user_id = currentUser.id;
       ({ error } = await sb.from("aplicari").insert(payload));
     }
-    if(error){ toast("Error: " + error.message, true); return; }
+    if(error){ toast(friendlySaveError(error), true); return; }   // a limit from text_limits.sql → a plain sentence
     closeModal();
     toast(isEdit ? "Application updated." : "Application added.");
     await loadAplicari();
@@ -524,10 +524,10 @@ function openCvModal(cv){
   const fieldsHtml = CV_FIELDS.map(f=>`
     <div class="field full">
       <label>${f.label}</label>
-      <textarea name="${f.key}" rows="${f.rows}" placeholder="${f.placeholder}">${escapeHtml(cv?.[f.key]||"")}</textarea>
+      <textarea name="${f.key}" rows="${f.rows}" maxlength="${MAX_LEN.cvSection}" placeholder="${f.placeholder}">${escapeHtml(cv?.[f.key]||"")}</textarea>
     </div>`).join("");
   openModal(isEdit ? "Edit resume" : "New resume", `
-    <div class="field full"><label>Version name</label><input name="nume_versiune" required placeholder="e.g. Frontend, Full-stack" value="${escapeHtml(cv?.nume_versiune||"")}"></div>
+    <div class="field full"><label>Version name</label><input name="nume_versiune" required maxlength="${MAX_LEN.versionName}" placeholder="e.g. Frontend, Full-stack" value="${escapeHtml(cv?.nume_versiune||"")}"></div>
     ${fieldsHtml}
   `, async (fd)=>{
     const payload = {
@@ -550,7 +550,7 @@ function openCvModal(cv){
       payload.user_id = currentUser.id;
       ({ error } = await sb.from("cv_versiuni").insert(payload));
     }
-    if(error){ toast("Error: " + error.message, true); return; }
+    if(error){ toast(friendlySaveError(error), true); return; }   // a limit from text_limits.sql → a plain sentence
     closeModal();
     toast(isEdit ? "Resume updated." : "Resume added.");
     await loadCv();

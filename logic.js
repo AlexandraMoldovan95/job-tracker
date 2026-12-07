@@ -103,9 +103,27 @@ function pickTheme(saved, systemPrefersDark){
   return systemPrefersDark ? "dark" : "light";
 }
 
+/* The longest value each field accepts. The same limits are enforced by the database
+   (supabase/text_limits.sql); tests/limits.test.js checks the two agree, so a person typing in the
+   page never gets a database error. */
+const MAX_LEN = {
+  companyName: 200, website: 500, notes: 5000,   // notes: companies and applications
+  position: 200,
+  versionName: 120, cvSection: 20000,            // cvSection: each of the CV_FIELDS
+};
+const MAX_SALARY = 9999999999;
+
+/* A save the database refused. A value over a limit (Postgres check_violation, 23514) gets a plain
+   sentence; anything else keeps the database's message. */
+function friendlySaveError(error) {
+  if (error && error.code === "23514") return "One of the fields is longer than allowed (or the salary is out of range). Shorten it and try again.";
+  return "Error: " + ((error && error.message) || "could not save.");
+}
+
 // In Node (the tests) `module` exists and the functions are exported; in the browser it doesn't,
 // so this is skipped and everything above stays a plain global for app.js.
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { STATUS_LABELS, STATUS_ORDER, CV_FIELDS, escapeHtml, friendlyAuthError,
-                     dashboardStats, buildCvExportHtml, cvExportFileName, shouldShowToTop, pickTheme };
+                     dashboardStats, buildCvExportHtml, cvExportFileName, shouldShowToTop, pickTheme,
+                     MAX_LEN, MAX_SALARY, friendlySaveError };
 }
