@@ -3,7 +3,7 @@
 -- Every row belongs to the user who created it (user_id = auth.uid()), and RLS lets each user
 -- select, insert, update and delete only their own rows - enforced by Postgres itself, not just
 -- hidden in the UI. Account deletion: see delete_my_account.sql. Size limits on the text columns
--- and the salary (added December 2026): see text_limits.sql.
+-- and the salary (added December 2026): see text_limits.sql; the number of rows per account: row_limits.sql.
 
 -- Table 1: companies
 create table public.companii (

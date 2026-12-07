@@ -1,8 +1,9 @@
 # Security checks
 
 What was checked on the live Supabase project, how, and what came back. These were one-off
-runs from scripts on my own computer, not part of CI (CI runs the 15 unit tests for `logic.js`).
-Each run created a throwaway account with a random password kept only in memory, so no
+runs from scripts on my own computer or in the Supabase SQL Editor, not part of CI (CI runs the
+unit tests for `logic.js` and the limits).
+Each script run created a throwaway account with a random password kept only in memory, so no
 credentials appear here or in the repo.
 
 ## 1. Data isolation between users (Row Level Security): 24 November 2026, 10/10
@@ -66,6 +67,22 @@ account is gone, so an empty answer means the rows were really deleted, not just
 12. The shared demo account logs in, and *Delete account* is hidden for it.
 13. No JavaScript errors during the run.
 
+## 3. Limits on size and number of rows: 7 December 2026
+
+Run in the Supabase SQL Editor on the live project.
+
+- **[`supabase/text_limits.sql`](../supabase/text_limits.sql)**: its closing query counted saved rows
+  already over a length or salary limit: 0 in all three tables.
+- **[`supabase/row_limits.sql`](../supabase/row_limits.sql)**: its closing query showed the biggest
+  account with 1 row in each table and 0 accounts over a limit.
+- **[`supabase/row_limits_check.sql`](../supabase/row_limits_check.sql), 3/3 OK**: for the shared demo
+  account, which had 1 row in each table, the database accepted exactly 199 more companies,
+  999 more applications and 19 more resume versions, then refused the next one with the row-limit
+  error. The check undoes every row it adds.
+- **Afterwards, a read-only query, 7/7**: the three triggers are on, the function and the three
+  `user_id` indexes exist, all eight size limits from `text_limits.sql` are in place, and no row
+  added by the check (all named `row limit check`) is left in any table.
+
 ## Not checked
 
 - **The shared demo account's protection was not tested by calling the function as that
@@ -74,4 +91,9 @@ account is gone, so an empty answer means the rows were really deleted, not just
 - **[`supabase/aplicari_own_company.sql`](../supabase/aplicari_own_company.sql)** (an application can only point to one of your
   own companies, added 25 November 2026) was not tested on the live database with two
   accounts; it was checked by reading the policy.
+- **The limits were not tested through the API with a signed-in user.** The row-limit check ran
+  in the SQL Editor as the database owner, which skips RLS; that the count sees only the user's
+  own rows under RLS was checked by reading the function (security invoker). The text limits were
+  not tested by saving an over-long value on the live database. In the page, the *Add* buttons and
+  the field lengths were checked in local demo mode (headless Edge, under the site's CSP).
 - These checks ran once each. Nothing re-runs them automatically after a change to the policies.

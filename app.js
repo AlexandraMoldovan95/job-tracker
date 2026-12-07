@@ -323,7 +323,11 @@ function closeModal(){
 }
 
 /* ---------------- Companii CRUD ---------------- */
-document.getElementById("addCompanyBtn").addEventListener("click", ()=>openCompanyModal());
+document.getElementById("addCompanyBtn").addEventListener("click", ()=>{
+  const full = rowLimitMessage("companies", companii.length);   // the database's limit (row_limits.sql)
+  if(full){ toast(full, true); return; }
+  openCompanyModal();
+});
 
 /* Event delegation on the list, instead of inline onclick="" on each row
    (fragile under a strict CSP and, potentially, under XSS if the id were ever
@@ -363,7 +367,7 @@ function openCompanyModal(company){
       payload.user_id = currentUser.id;
       ({ error } = await sb.from("companii").insert(payload));
     }
-    if(error){ toast(friendlySaveError(error), true); return; }   // a limit from text_limits.sql → a plain sentence
+    if(error){ toast(friendlySaveError(error), true); return; }   // a limit from text_limits.sql or row_limits.sql → a plain sentence
     closeModal();
     toast(isEdit ? "Company updated." : "Company added.");
     await loadCompanii(); await loadAplicari();
@@ -413,6 +417,8 @@ function editCompanyById(id){ openCompanyModal(companii.find(c=>c.id===id)); }
 /* ---------------- Aplicari CRUD ---------------- */
 document.getElementById("addApplicationBtn").addEventListener("click", ()=>{
   if(companii.length === 0){ toast("Add a company first.", true); return; }
+  const full = rowLimitMessage("applications", aplicari.length);
+  if(full){ toast(full, true); return; }
   openApplicationModal();
 });
 
@@ -463,7 +469,7 @@ function openApplicationModal(app){
       payload.user_id = currentUser.id;
       ({ error } = await sb.from("aplicari").insert(payload));
     }
-    if(error){ toast(friendlySaveError(error), true); return; }   // a limit from text_limits.sql → a plain sentence
+    if(error){ toast(friendlySaveError(error), true); return; }   // a limit from text_limits.sql or row_limits.sql → a plain sentence
     closeModal();
     toast(isEdit ? "Application updated." : "Application added.");
     await loadAplicari();
@@ -507,7 +513,11 @@ function renderAplicari(){
 function editApplicationById(id){ openApplicationModal(aplicari.find(a=>a.id===id)); }
 
 /* ---------------- CV CRUD ---------------- */
-document.getElementById("addCvBtn").addEventListener("click", ()=>openCvModal());
+document.getElementById("addCvBtn").addEventListener("click", ()=>{
+  const full = rowLimitMessage("cvVersions", cvVersiuni.length);
+  if(full){ toast(full, true); return; }
+  openCvModal();
+});
 
 document.getElementById("cvList").addEventListener("click", (e)=>{
   const btn = e.target.closest("button[data-action]");
@@ -550,7 +560,7 @@ function openCvModal(cv){
       payload.user_id = currentUser.id;
       ({ error } = await sb.from("cv_versiuni").insert(payload));
     }
-    if(error){ toast(friendlySaveError(error), true); return; }   // a limit from text_limits.sql → a plain sentence
+    if(error){ toast(friendlySaveError(error), true); return; }   // a limit from text_limits.sql or row_limits.sql → a plain sentence
     closeModal();
     toast(isEdit ? "Resume updated." : "Resume added.");
     await loadCv();

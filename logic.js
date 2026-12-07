@@ -113,10 +113,23 @@ const MAX_LEN = {
 };
 const MAX_SALARY = 9999999999;
 
-/* A save the database refused. A value over a limit (Postgres check_violation, 23514) gets a plain
-   sentence; anything else keeps the database's message. */
+/* The most rows one account can keep. The database refuses more (supabase/row_limits.sql); the page
+   checks first, when "Add" is clicked, so nobody fills in a form only to have it refused. */
+const MAX_ROWS = { companies: 200, applications: 1000, cvVersions: 20 };
+const ROW_NOUNS = { companies: "companies", applications: "applications", cvVersions: "resume versions" };
+
+/* null while there is room; otherwise the sentence to show. */
+function rowLimitMessage(kind, count) {
+  if (count < MAX_ROWS[kind]) return null;
+  return `You've reached the limit of ${MAX_ROWS[kind].toLocaleString("en-US")} ${ROW_NOUNS[kind]} for one account. Delete one to add a new one.`;
+}
+
+/* A save the database refused. A value over a limit (Postgres check_violation, 23514) and the row
+   limit (P0001 "row limit…", from row_limits.sql) get a plain sentence; anything else keeps the
+   database's message. */
 function friendlySaveError(error) {
   if (error && error.code === "23514") return "One of the fields is longer than allowed (or the salary is out of range). Shorten it and try again.";
+  if (error && error.code === "P0001" && /row limit/i.test(error.message || "")) return "This account has reached the most entries it can keep. Delete some to add new ones.";
   return "Error: " + ((error && error.message) || "could not save.");
 }
 
@@ -125,5 +138,5 @@ function friendlySaveError(error) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { STATUS_LABELS, STATUS_ORDER, CV_FIELDS, escapeHtml, friendlyAuthError,
                      dashboardStats, buildCvExportHtml, cvExportFileName, shouldShowToTop, pickTheme,
-                     MAX_LEN, MAX_SALARY, friendlySaveError };
+                     MAX_LEN, MAX_SALARY, MAX_ROWS, rowLimitMessage, friendlySaveError };
 }
