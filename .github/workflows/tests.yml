@@ -1,7 +1,12 @@
 # Runs the unit tests for logic.js (escaping, auth messages, Dashboard numbers, resume export)
 # on every push and pull request. Plain Node, no packages to install, no Supabase.
+# workflow_dispatch: it can also be started by hand (Actions -> tests -> Run workflow, or
+# `gh workflow run tests`), for when a run fails to start and GitHub won't retry it.
 name: tests
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
