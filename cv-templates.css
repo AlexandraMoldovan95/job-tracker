@@ -1,0 +1,121 @@
+/* Job Tracker: how a resume looks, in its two formats, "Classic" and "Simple (ATS-friendly)".
+   One file for the three places a resume appears, so they match: the preview in the editor, "Print /
+   PDF" (the browser's print, on A4) and the downloaded HTML file (app.js copies these rules into it).
+   The HTML comes from renderCvSheet in logic.js. Only fonts already on the reader's computer, so the
+   file contacts no website when it is opened. Classic follows the layout of the author's own CV. */
+
+@page { size: A4; margin: 16mm 18mm; }
+
+/* Start from a blank page: inside the sheet, the app's own look (neon fonts, uppercase headings, field
+   styles) is undone. The root is reset to the browser's initial values, its children to the browser's
+   defaults; every rule below is more specific, so it wins. */
+.cv-sheet {
+  all: initial;
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  background: #fff;
+  color: #222;
+  font-family: Arial, "Liberation Sans", Helvetica, sans-serif;
+  font-size: 9.5pt;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: break-word;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.cv-sheet * { all: revert; box-sizing: border-box; }
+
+/* On screen: an A4 page with the print margins as padding. On paper: the margins come from @page. */
+@media screen {
+  .cv-sheet { width: 210mm; min-height: 297mm; padding: 16mm 18mm; }
+}
+@media print {
+  .cv-sheet { width: auto; min-height: 0; padding: 0; }
+}
+
+/* the colour accent (Classic only) */
+.cv-sheet.cv-accent-teal     { --cv-accent: #2e6e62; }
+.cv-sheet.cv-accent-navy     { --cv-accent: #1f3a5f; }
+.cv-sheet.cv-accent-burgundy { --cv-accent: #7b2d3b; }
+.cv-sheet.cv-accent-graphite { --cv-accent: #3d3d3d; }
+
+/* ---------------- header ----------------
+   The photo is placed against the sheet, not the header: a positioned header would be written into the
+   PDF after the sections (Chrome writes positioned boxes last), and software that reads resumes (ATS)
+   would find the name at the end. The header stays plain, so its text comes first. */
+.cv-sheet .cv-head { padding-bottom: 4px; }
+.cv-sheet.cv-has-photo .cv-head { padding-right: 84px; min-height: 72px; }
+.cv-sheet .cv-photo { position: absolute; top: 2px; right: 0; width: 68px; height: 68px; border-radius: 50%; object-fit: cover; }
+@media screen {
+  .cv-sheet .cv-photo { top: calc(16mm + 2px); right: 18mm; }   /* inside the on-screen margins */
+}
+.cv-sheet h1 {
+  margin: 0;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 22pt; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; color: #161616;
+}
+.cv-sheet .cv-headline { margin: 2px 0 8px; font-size: 11.2pt; font-weight: 700; line-height: 1.3; color: var(--cv-accent, #161616); }
+.cv-sheet .cv-contact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 18px; margin: 0; font-size: 8.8pt; line-height: 16px; }
+.cv-sheet .cv-contact > div { overflow-wrap: anywhere; }
+.cv-sheet .cv-label { margin-right: 5px; font-size: 7.6pt; font-weight: 700; letter-spacing: 0.06em; color: var(--cv-accent, #161616); }
+.cv-sheet a { color: inherit; text-decoration: none; }
+
+/* ---------------- sections ---------------- */
+.cv-sheet h2 {
+  margin: 14px 0 7px; padding-bottom: 4px;
+  border-bottom: 1px solid var(--cv-accent, #161616);
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 10.3pt; font-weight: 700; line-height: 1.3; letter-spacing: 0.05em; text-transform: uppercase; color: #161616;
+  break-after: avoid;
+}
+.cv-sheet p { margin: 0 0 5px; }
+.cv-sheet ul { margin: 2px 0 5px; padding-left: 15px; list-style: disc; }
+.cv-sheet li { margin: 0 0 1.5px; }
+.cv-sheet b, .cv-sheet strong { font-weight: 700; color: #161616; }
+.cv-sheet .cv-type-skills p { margin-bottom: 4px; }
+
+/* ---------------- entries (jobs, schools, projects) ---------------- */
+.cv-sheet .cv-entry { margin-bottom: 8px; break-inside: avoid; }
+.cv-sheet .cv-entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.cv-sheet .cv-what { min-width: 0; }
+.cv-sheet .cv-what strong { font-size: 9.8pt; }
+.cv-sheet .cv-org { color: #222; }
+.cv-sheet .cv-sep, .cv-sheet .cv-loc { color: #666; }
+.cv-sheet .cv-date { flex: none; font-size: 8.3pt; color: #666; white-space: nowrap; }
+.cv-sheet .cv-empty { color: #777; font-style: italic; }
+
+/* ---------------- Two columns: after the author's first CV (October 2026), simpler ----------------
+   Left: photo, name, headline, contact and the short sections; right: the rest, after a thin line. No
+   coloured panel: a filled column would stop halfway down page 2, and it costs ink. The left column is
+   first in the page, so the PDF's text starts with the name. Each column breaks across pages on its own. */
+.cv-sheet.cv-two .cv-cols { display: grid; grid-template-columns: 56mm minmax(0, 1fr); }
+.cv-sheet.cv-two .cv-side { min-width: 0; padding-right: 7mm; font-size: 8.8pt; }
+.cv-sheet.cv-two .cv-main { min-width: 0; padding-left: 7mm; border-left: 1px solid #d5dbd9; }
+.cv-sheet.cv-two .cv-head,
+.cv-sheet.cv-two.cv-has-photo .cv-head { padding: 0 0 2px; min-height: 0; }
+.cv-sheet.cv-two .cv-photo { position: static; display: block; width: 86px; height: 86px; margin: 0 0 10px; }
+.cv-sheet.cv-two h1 { font-size: 18pt; line-height: 1.15; }
+.cv-sheet.cv-two .cv-headline { margin: 4px 0 2px; font-size: 10pt; }
+.cv-sheet.cv-two h2 { margin: 16px 0 6px; font-size: 9.6pt; }
+.cv-sheet.cv-two .cv-side h2 { color: var(--cv-accent); }
+.cv-sheet.cv-two .cv-main > .cv-section:first-child h2 { margin-top: 0; }
+.cv-sheet.cv-two .cv-contact-list { list-style: none; margin: 0; padding: 0; }
+.cv-sheet.cv-two .cv-contact-list li { margin: 0 0 5px; overflow-wrap: anywhere; }
+.cv-sheet.cv-two .cv-contact-list .cv-label { display: block; margin: 0 0 1px; }
+/* entries in the narrow column: title, then organisation and period on their own lines */
+.cv-sheet.cv-two .cv-side .cv-entry-head { display: block; }
+.cv-sheet.cv-two .cv-side .cv-what .cv-sep { display: none; }
+.cv-sheet.cv-two .cv-side .cv-org,
+.cv-sheet.cv-two .cv-side .cv-loc,
+.cv-sheet.cv-two .cv-side .cv-date { display: block; white-space: normal; }
+
+/* ---------------- Simple (ATS-friendly): black on white, one line of contact details ----------------
+   No photo and no colour (renderCvSheet leaves them out), plain headings, the text in reading order. */
+.cv-sheet.cv-simple { color: #000; font-size: 10pt; }
+.cv-sheet.cv-simple h1 { font-family: Arial, "Liberation Sans", Helvetica, sans-serif; font-size: 18pt; color: #000; letter-spacing: 0; }
+.cv-sheet.cv-simple .cv-headline { color: #000; font-size: 11pt; margin-bottom: 4px; }
+.cv-sheet.cv-simple .cv-contact { display: block; font-size: 9.5pt; line-height: 1.45; }
+.cv-sheet.cv-simple h2 { font-family: Arial, "Liberation Sans", Helvetica, sans-serif; font-size: 10.5pt; letter-spacing: 0.03em; color: #000; border-bottom-color: #000; }
+.cv-sheet.cv-simple b, .cv-sheet.cv-simple strong { color: #000; }
+.cv-sheet.cv-simple .cv-sep, .cv-sheet.cv-simple .cv-loc, .cv-sheet.cv-simple .cv-date { color: #000; }

@@ -7,7 +7,9 @@
 -- browser can call it safely with the public key.
 --
 -- user_id in every table references auth.users WITHOUT "on delete cascade",
--- so the user's rows are deleted first, then the account.
+-- so the user's rows are deleted first, then the account. Interviews (interviews.sql, December 2026)
+-- need no line of their own: each belongs to one of the user's applications and is deleted with it
+-- (aplicare_id ... on delete cascade), so this function didn't change and needn't be run again.
 
 create or replace function public.delete_my_account()
 returns void

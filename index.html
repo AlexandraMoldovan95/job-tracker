@@ -31,8 +31,10 @@
      real HTTP header, via the `_headers` file (read by Netlify on every
      request). The tag below is still useful regardless — it's the only
      protection if someone opens index.html directly from disk (file://),
-     where no HTTP headers exist. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://jenfjfhbhelpllkprygu.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self';">
+     where no HTTP headers exist.
+     img-src allows data: for one thing: the resume photo, which the editor shrinks in the browser and
+     keeps inside the resume as data: text (logic.js, safePhoto). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://jenfjfhbhelpllkprygu.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self';">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -45,6 +47,8 @@
 <!-- Fonts are self-hosted (fonts/README.md): a visitor's browser never contacts Google. -->
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="styles.css">
+<!-- How a resume looks (preview, print and the downloaded HTML file all use it). -->
+<link rel="stylesheet" href="cv-templates.css">
 </head>
 <body>
 
@@ -103,6 +107,7 @@
     <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
     <button class="tab-btn" data-tab="companii">Companies</button>
     <button class="tab-btn" data-tab="aplicari">Applications</button>
+    <button class="tab-btn" data-tab="interviuri">Interviews</button>
     <button class="tab-btn" data-tab="cv">Resumes</button>
   </nav>
   </div>
@@ -128,6 +133,11 @@
       <div class="card">
         <h3>Top companies (by application count)</h3>
         <div id="topCompanies"></div>
+      </div>
+
+      <div class="card">
+        <h3>Interviews</h3>
+        <div id="interviewStats"></div>
       </div>
 
       <div class="card">
@@ -165,13 +175,28 @@
       <div class="card"><div id="aplicariList"></div></div>
     </section>
 
+    <!-- INTERVIEWS: the hiring processes, grouped by company (app.js, renderInterviews) -->
+    <section id="tab-interviuri" class="tab-panel">
+      <div class="panel-head">
+        <h2>Interviews</h2>
+        <button id="addInterviewBtn" class="btn-primary">+ New interview</button>
+      </div>
+      <p class="row-sub cv-intro">Each application with its interviews is one hiring process, grouped here by company. Note how each round went, then close the process when it ends: Offer, Rejected, Withdrawn or No answer.</p>
+      <div class="iv-filter" id="ivFilter" role="group" aria-label="Which processes to show">
+        <button type="button" data-filter="all" aria-pressed="true">All <span class="n"></span></button>
+        <button type="button" data-filter="open" aria-pressed="false">In progress <span class="n"></span></button>
+        <button type="button" data-filter="closed" aria-pressed="false">Finished <span class="n"></span></button>
+      </div>
+      <div id="interviewsList"></div>
+    </section>
+
     <!-- CV -->
     <section id="tab-cv" class="tab-panel">
       <div class="panel-head">
         <h2>Resumes</h2>
         <button id="addCvBtn" class="btn-primary">+ New resume</button>
       </div>
-      <p class="row-sub cv-intro">Keep several resume versions here (e.g. "Frontend", "Full-stack", "Game Design") — plain text, editable anytime.</p>
+      <p class="row-sub cv-intro">Keep a resume for each kind of job or company. Pick a format (Classic, or Simple for companies that scan resumes with software), add a photo and the sections you need, then print it to PDF or download it. "Duplicate" starts a new version from an existing one.</p>
       <div class="card"><div id="cvList"></div></div>
     </section>
   </main>
@@ -186,6 +211,8 @@
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
 
+<!-- The resume editor (full screen) opens here; app.js, openCvEditor. -->
+<div id="cvEditorRoot"></div>
 <div id="modalRoot"></div>
 <div id="toastRoot"></div>
 

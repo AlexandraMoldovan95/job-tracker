@@ -8,6 +8,7 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+.impeccable/
 
 # Local Netlify folder
 .netlify

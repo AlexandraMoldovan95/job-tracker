@@ -27,6 +27,43 @@ test("the page's limits are the database's limits, column by column", () => {
   assert.deepEqual(Object.keys(limits).sort(), Object.keys(expected).sort());
 });
 
+test("structured resumes: the database allows half again what the page saves (Postgres prints JSON with spaces)", () => {
+  const cvSql = fs.readFileSync(path.join(__dirname, "..", "supabase", "cv_structured.sql"), "utf8");
+  const m = cvSql.match(/char_length\(continut::text\) <= (\d+)/);
+  assert.ok(m, "cv_structured.sql caps continut");
+  assert.equal(Number(m[1]), L.MAX_LEN.cvContent * 1.5, `the SQL allows ${m[1]}, the page ${L.MAX_LEN.cvContent}`);
+  assert.match(cvSql, /jsonb_typeof\(continut\) = 'object'/);
+  // the photo and every field fit inside what the page saves
+  assert.ok(L.MAX_LEN.cvPhoto < L.MAX_LEN.cvContent);
+  // the worst case of JSON spacing: a resume of only empty entries (many keys, short values) printed the
+  // way Postgres prints it is still under the database's limit when the page's size check lets it through
+  const cv = L.normalizeCv({ sections: Array.from({ length: L.CV_MAX.sections }, () => ({ type: "entries",
+    items: Array.from({ length: L.CV_MAX.entries }, () => ({})) })) });
+  const pgText = JSON.stringify(cv).replace(/":/g, '": ').replace(/,"/g, ', "').replace(/,\{/g, ", {");
+  const ratio = pgText.length / L.cvContentSize(cv);
+  assert.ok(L.MAX_LEN.cvContent * ratio < Number(m[1]), `spacing adds ${Math.round((ratio - 1) * 100)}%`);
+});
+
+test("interviews: the page's limits, the row limit and the statuses are the database's (interviews.sql)", () => {
+  const ivSql = fs.readFileSync(path.join(__dirname, "..", "supabase", "interviews.sql"), "utf8");
+  const found = {};
+  for (const m of ivSql.matchAll(/char_length\((\w+)\) <= (\d+)/g)) found[m[1]] = Number(m[2]);
+  assert.deepEqual(found, { test_detalii: L.MAX_LEN.testDetails, pasi_urmatori: L.MAX_LEN.nextSteps, notite: L.MAX_LEN.notes });
+  const trig = ivSql.match(/before insert on public\.interviuri\s+for each row execute function public\.enforce_row_limit\('(\d+)'\)/);
+  assert.equal(Number(trig && trig[1]), L.MAX_ROWS.interviews);
+  // the database's list of statuses is the page's, in the same order
+  const st = ivSql.match(/check \(status in \(([^)]+)\)\)/);
+  assert.deepEqual(st[1].split(",").map(s => s.trim().replace(/'/g, "")), L.STATUS_ORDER);
+  // the interview types and formats the page offers are the ones the database accepts
+  const tip = ivSql.match(/tip in \(([^)]+)\)/)[1].replace(/'/g, "").split(",");
+  assert.deepEqual(tip, L.INTERVIEW_TYPES.map(t => t.key));
+  const fmt = ivSql.match(/format in \(([^)]+)\)/)[1].replace(/'/g, "").split(",");
+  assert.deepEqual(fmt, L.INTERVIEW_FORMATS.map(f => f.key));
+  // an interview can only point to one of your own applications, on insert and on update
+  assert.equal((ivSql.match(/a\.id = interviuri\.aplicare_id and a\.user_id = auth\.uid\(\)/g) || []).length, 2);
+  assert.match(ivSql, /aplicare_id uuid not null references public\.aplicari\(id\) on delete cascade/);
+});
+
 test("a save the database refuses for a limit gets a plain sentence; other errors keep their message", () => {
   assert.match(L.friendlySaveError({ code: "23514", message: 'new row violates check constraint "companii_notite_len"' }), /longer than allowed/);
   assert.match(L.friendlySaveError({ code: "P0001", message: "row limit: at most 200 rows in companii per account" }), /most entries it can keep/);
