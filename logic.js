@@ -64,7 +64,8 @@ function dashboardStats(aplicari, companii){
 }
 
 /* ===================== Resumes =====================
-   Since December 2026 a resume is one object, saved in cv_versiuni.continut (supabase/cv_structured.sql):
+   Since December 2026 a resume is one object, saved in cv_versiuni.continut_json (supabase/cv_structured.sql;
+   not "continut", which is a text column left from the app's first version):
      { v:1, template:"classic"|"simple", accent, photo,
        header:{ name, headline, email, phone, location, linkedin, website, github, showPhoto },
        sections:[ { type, title, hidden, text } or { type:"entries", title, hidden, items:[...] } ] }
@@ -161,18 +162,24 @@ function normalizeCv(raw){
   };
 }
 
-/* A resume saved before December 2026 (six text columns) → the same text, one section each, in the
-   same order; empty ones are left out. A section keeps up to 20,000 characters (MAX_LEN.cvSection), the
-   limit text_limits.sql puts on the old columns; its check on the live project found no row over it. */
+/* A resume saved before December 2026 → the same text, one section each, in the same order; empty ones
+   are left out. Two older shapes: the six section columns (CV_FIELDS), and before them a single text
+   column, "continut", from the app's first version; if it still holds text, it becomes a first section,
+   "Resume". A section keeps up to 20,000 characters (MAX_LEN.cvSection), the limit text_limits.sql puts on
+   the six columns; its check on the live project found no row over it. */
 function cvFromLegacy(row){
-  const sections = CV_FIELDS.filter(f => typeof row[f.key] === "string" && row[f.key].trim())
-    .map(f => ({ type:"text", title: LEGACY_TITLES[f.key], hidden:false, text: row[f.key] }));
+  const first = typeof row.continut === "string" && row.continut.trim()
+    ? [{ type:"text", title:"Resume", hidden:false, text: row.continut }] : [];
+  const sections = first.concat(CV_FIELDS.filter(f => typeof row[f.key] === "string" && row[f.key].trim())
+    .map(f => ({ type:"text", title: LEGACY_TITLES[f.key], hidden:false, text: row[f.key] })));
   return normalizeCv({ sections });
 }
 
-/* The resume of a saved row, old or new. */
+/* The resume of a saved row, old or new. continut_json is the structured resume; an object only (the
+   database checks it too), so the old text column can never be taken for it. */
 function cvOf(row){
-  return row && row.continut ? normalizeCv(row.continut) : cvFromLegacy(row || {});
+  const j = row && row.continut_json;
+  return j && typeof j === "object" && !Array.isArray(j) ? normalizeCv(j) : cvFromLegacy(row || {});
 }
 
 /* The photo is shown only if it is what the editor makes: a small JPEG or PNG inside the resume

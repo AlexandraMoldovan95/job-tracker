@@ -93,11 +93,11 @@ function demoSeedData(){
   ];
   const cvSeed = [
     { id:"demo-cv-3", nume_versiune:"Fictional sample: QA, two columns", updated_at:"2026-09-22T12:00:00.000Z",
-      continut:{ v:1, template:"two", accent:"teal", photo:null, header:samHeader("QA Tester"), sections:qaSections() } },
+      continut_json:{ v:1, template:"two", accent:"teal", photo:null, header:samHeader("QA Tester"), sections:qaSections() } },
     { id:"demo-cv-2", nume_versiune:"Fictional sample: QA", updated_at:"2026-09-21T12:00:00.000Z",
-      continut:{ v:1, template:"classic", accent:"teal", photo:null, header:samHeader("QA Tester"), sections:qaSections() } },
+      continut_json:{ v:1, template:"classic", accent:"teal", photo:null, header:samHeader("QA Tester"), sections:qaSections() } },
     { id:"demo-cv-1", nume_versiune:"Fictional sample: Game Design", updated_at:"2026-09-20T12:00:00.000Z",
-      continut:{ v:1, template:"simple", accent:"teal", photo:null, header:samHeader("Game Designer"), sections:[
+      continut_json:{ v:1, template:"simple", accent:"teal", photo:null, header:samHeader("Game Designer"), sections:[
         { type:"text", title:"Summary", text:"Game designer focused on systems and QA, with a habit of testing my own designs before anyone else does." },
         { type:"entries", title:"Experience", items:[
           { title:"QA & Design Intern", org:"Nova Play Studio", period:"2025 – 2026", location:"",
@@ -780,7 +780,7 @@ function openOutcomeModal(app){
 /* ---------------- Resumes ----------------
    The list (renderCv) and a full-screen editor (openCvEditor): the form on the left, the resume as it
    will look on the right; on a phone, "Edit" / "Preview" buttons switch between them. A resume is one
-   object (logic.js: normalizeCv, renderCvSheet, styled by cv-templates.css), saved in the continut
+   object (logic.js: normalizeCv, renderCvSheet, styled by cv-templates.css), saved in the continut_json
    column (supabase/cv_structured.sql). The editor changes a copy (cvEd.cv) until Save. */
 document.getElementById("addCvBtn").addEventListener("click", ()=>{
   const full = rowLimitMessage("cvVersions", cvVersiuni.length);
@@ -805,7 +805,7 @@ document.getElementById("cvList").addEventListener("click", (e)=>{
 async function duplicateCv(row){
   const full = rowLimitMessage("cvVersions", cvVersiuni.length);
   if(full){ toast(full, true); return; }
-  const payload = { nume_versiune: duplicateCvName(row.nume_versiune), continut: cvOf(row), updated_at: new Date().toISOString() };
+  const payload = { nume_versiune: duplicateCvName(row.nume_versiune), continut_json: cvOf(row), updated_at: new Date().toISOString() };
   if(DEMO_MODE){
     cvVersiuni.unshift({ id:uid(), ...payload });
   } else {
@@ -915,7 +915,7 @@ function onCvEditorBarClick(e){
   const act = b.dataset.act;
   if(act === "save") saveCvEditor();
   else if(act === "close") closeCvEditor();
-  else if(act === "pdf") printCv({ nume_versiune: cvEd.name, continut: cvEd.cv });   // what is on screen, saved or not
+  else if(act === "pdf") printCv({ nume_versiune: cvEd.name, continut_json: cvEd.cv });   // what is on screen, saved or not
   else if(act === "view"){
     const ed = b.closest(".cv-editor");
     ed.dataset.view = b.dataset.view;
@@ -1187,8 +1187,9 @@ function fitCvEditorPreview(){
   sheet.style.zoom = String(Math.max(.3, Math.min(1, (pane.clientWidth - 2 * pad) / 794)));
 }
 
-/* Save: the whole resume in continut. The six old text columns are emptied, since an old resume's text
-   now lives in its sections (cv_structured.sql). The editor stays open, so the person can go on. */
+/* Save: the whole resume in continut_json. The old text columns (the six sections, and "continut" from
+   the first version) are emptied, since an old resume's text now lives in its sections (cv_structured.sql).
+   The editor stays open, so the person can go on. */
 async function saveCvEditor(){
   // one save at a time: Ctrl+S pressed twice on a new resume would otherwise insert it twice
   if(!cvEd || cvEd.saving) return;
@@ -1196,8 +1197,10 @@ async function saveCvEditor(){
   if(!name){ toast("Give this version a name first (only you see it).", true); document.getElementById("cvf-name").focus(); return; }
   const cv = normalizeCv(ed.cv);
   if(cvContentSize(cv) > MAX_LEN.cvContent){ toast("This resume is too large to save. Shorten some sections or remove the photo.", true); return; }
-  const payload = { nume_versiune: name, continut: cv, updated_at: new Date().toISOString() };
+  const payload = { nume_versiune: name, continut_json: cv, updated_at: new Date().toISOString() };
   CV_FIELDS.forEach(f=>{ payload[f.key] = null; });
+  // the first version's column exists only on databases that old (the live one); a row read from it has the key
+  if(ed.row && "continut" in ed.row) payload.continut = null;
   const btn = document.getElementById("cvSaveBtn"), rev = ed.rev;
   btn.disabled = true;
   ed.saving = true;

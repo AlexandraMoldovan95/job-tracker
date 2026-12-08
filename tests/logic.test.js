@@ -146,7 +146,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const CSS = fs.readFileSync(path.join(__dirname, "..", "cv-templates.css"), "utf8");
 const PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==";
-const cvRow = (continut, name = "QA, Company X") => ({ nume_versiune: name, continut });
+const cvRow = (continut_json, name = "QA, Company X") => ({ nume_versiune: name, continut_json });
 const ana = (over = {}) => ({
   template: "classic", accent: "navy", photo: PHOTO,
   header: { name: "Ana Pop", headline: "QA Engineer", email: "ana@example.com", phone: "+40 700 000 000",
@@ -171,6 +171,22 @@ test("a resume saved before December 2026 opens as sections, in the same order, 
   assert.equal(cv.sections[0].type, "text");
   assert.equal(cv.template, "classic");
   assert.equal(cv.header.name, "");
+});
+
+test("the first version's single text column (continut) still opens: its text becomes a first section, 'Resume'", () => {
+  const cv = L.cvOf({ nume_versiune: "Very old", continut: "Ana Pop\nQA tester\n- Test plans", experienta: "HP" });
+  assert.deepEqual(cv.sections.map(s => [s.title, s.type]), [["Resume", "text"], ["Experience", "text"]]);
+  assert.equal(cv.sections[0].text, "Ana Pop\nQA tester\n- Test plans");
+  assert.deepEqual(L.cvOf({ nume_versiune: "x", continut: "   " }).sections, []);
+});
+
+test("only an object in continut_json is a structured resume; the old text column can't be taken for one", () => {
+  // a row with the structured resume: its sections, not the old columns
+  const both = L.cvOf({ continut_json: { sections: [{ type: "text", title: "New", text: "n" }] }, continut: "old", experienta: "old" });
+  assert.deepEqual(both.sections.map(s => s.title), ["New"]);
+  // a string or an array where the object should be: read as an old resume, nothing invented
+  assert.deepEqual(L.cvOf({ continut_json: "text", descriere: "About" }).sections.map(s => s.title), ["Summary"]);
+  assert.deepEqual(L.cvOf({ continut_json: [1, 2], descriere: "About" }).sections.map(s => s.title), ["Summary"]);
 });
 
 test("a new resume starts with Summary, Experience (one empty entry), Education and Skills", () => {

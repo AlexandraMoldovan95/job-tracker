@@ -29,10 +29,13 @@ test("the page's limits are the database's limits, column by column", () => {
 
 test("structured resumes: the database allows half again what the page saves (Postgres prints JSON with spaces)", () => {
   const cvSql = fs.readFileSync(path.join(__dirname, "..", "supabase", "cv_structured.sql"), "utf8");
-  const m = cvSql.match(/char_length\(continut::text\) <= (\d+)/);
-  assert.ok(m, "cv_structured.sql caps continut");
+  const m = cvSql.match(/char_length\(continut_json::text\) <= (\d+)/);
+  assert.ok(m, "cv_structured.sql caps continut_json");
   assert.equal(Number(m[1]), L.MAX_LEN.cvContent * 1.5, `the SQL allows ${m[1]}, the page ${L.MAX_LEN.cvContent}`);
-  assert.match(cvSql, /jsonb_typeof\(continut\) = 'object'/);
+  assert.match(cvSql, /jsonb_typeof\(continut_json\) = 'object'/);
+  // the live table's old text column "continut" is only read, never changed or retyped here
+  assert.doesNotMatch(cvSql, /alter table[^;]*\bcontinut\b(?!_json)/i);
+  assert.match(cvSql, /add column if not exists continut_json jsonb/);
   // the photo and every field fit inside what the page saves
   assert.ok(L.MAX_LEN.cvPhoto < L.MAX_LEN.cvContent);
   // the worst case of JSON spacing: a resume of only empty entries (many keys, short values) printed the

@@ -4,7 +4,9 @@
 -- select, insert, update and delete only their own rows - enforced by Postgres itself, not just
 -- hidden in the UI. Account deletion: see delete_my_account.sql. Size limits on the text columns
 -- and the salary (added December 2026): see text_limits.sql; the number of rows per account: row_limits.sql;
--- the structured resume (one jsonb column, continut, used by the resume editor): cv_structured.sql.
+-- the structured resume (one jsonb column, continut_json, used by the resume editor): cv_structured.sql.
+-- The live project's cv_versiuni also has an older text column, continut, from the app's first version
+-- (before the six sections); it isn't created here, and the page only reads it (cv_structured.sql explains).
 
 -- Table 1: companies
 create table public.companii (
